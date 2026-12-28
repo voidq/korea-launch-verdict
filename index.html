@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korea Launch Verdict — Translated is not launched</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; color: #111; background: #fafafa; }
+  main { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
+  h1 { font-size: 2.4rem; line-height: 1.15; margin: 0 0 12px; }
+  .sub { font-size: 1.1rem; color: #444; margin-bottom: 32px; }
+  .q { background: #fff; border: 1px solid #e3e3e3; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  .q p { margin: 0 0 10px; }
+  .q button { padding: 8px 18px; margin-right: 8px; border-radius: 8px; border: 1px solid #bbb; background: #fff; cursor: pointer; }
+  .q button.on { background: #111; color: #fff; border-color: #111; }
+  #result { display: none; background: #111; color: #fff; border-radius: 12px; padding: 24px; margin-top: 24px; }
+  #result .score { font-size: 3rem; font-weight: 700; }
+  .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 40px; }
+  .tier { background: #fff; border: 1px solid #e3e3e3; border-radius: 12px; padding: 20px; }
+  .tier .price { font-size: 1.8rem; font-weight: 700; }
+  footer { margin-top: 48px; color: #777; font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Translated is not launched.</h1>
+  <p class="sub">Korean users leave at the name field, the address form, and checkout — not at your headline.
+  Run the free 2-minute verdict, then get a human replay of your signup and payment flow.</p>
+
+  <div id="quiz"></div>
+  <div id="result"></div>
+
+  <section class="tiers">
+    <div class="tier"><div class="price">$19</div><p><strong>Pay or Pass verdict</strong><br>Launch / Conditional / Pass, with five grounded reasons.</p></div>
+    <div class="tier"><div class="price">$49</div><p><strong>Basic replay</strong><br>We walk your signup, payment, address, login, and consent flow as a Korean buyer.</p></div>
+    <div class="tier"><div class="price">$99</div><p><strong>Detailed replay</strong><br>Screen-by-screen findings, fix priority, one re-check included.</p></div>
+  </section>
+
+  <footer>DOBI Verify — buyer-side verdicts across Korean and English surfaces.
+  Prices in US dollars. Sample verdict and verdict ledger available on request.</footer>
+</main>
+<script>
+const QUESTIONS = [
+  ["Can a Korean user sign up with a single full-name field (이름) that accepts Hangul?", 10, "Name form"],
+  ["Does your address form support Korean road-name addresses with a 5-digit postal code search?", 10, "Address"],
+  ["Do you accept Korean mobile numbers (010) without forcing a country code?", 8, "Phone"],
+  ["Can Korean users pay with local cards or easy-pay (Kakao Pay / Naver Pay), not only Visa/Mastercard?", 12, "Payment"],
+  ["Are prices shown in Korean won without decimals?", 8, "Currency"],
+  ["Do you offer Kakao or Naver login, or a clear reason not to?", 8, "Login"],
+  ["Is consent separated by purpose, with marketing optional?", 10, "Consent"],
+  ["Is your Korean tone consistent (one politeness level) across signup, errors, and receipts?", 8, "Tone"],
+  ["Do error messages explain payment failure in Korean, with a next step?", 6, "Errors"],
+  ["Can users reach support through a channel Koreans actually use?", 6, "Support"],
+  ["Are dates, numbers, and line-breaking Korean-formatted?", 6, "Formatting"],
+  ["Have you tested signup with a two-character Korean name and declined marketing consent?", 8, "Real test"]
+];
+const answers = new Array(QUESTIONS.length).fill(null);
+const quiz = document.getElementById('quiz');
+QUESTIONS.forEach(([text], i) => {
+  const div = document.createElement('div');
+  div.className = 'q';
+  div.innerHTML = `<p>${i + 1}. ${text}</p>`;
+  ['Yes', 'No'].forEach((label, v) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = () => {
+      answers[i] = v === 0;
+      div.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      render();
+    };
+    div.appendChild(b);
+  });
+  quiz.appendChild(div);
+});
+function render() {
+  if (answers.some(a => a === null)) return;
+  let score = 0; const risks = [];
+  QUESTIONS.forEach(([, pts, area], i) => {
+    if (answers[i]) score += pts; else risks.push([pts, area]);
+  });
+  risks.sort((a, b) => b[0] - a[0]);
+  const band = score >= 80 ? 'Launch' : score >= 50 ? 'Conditional' : 'Pass';
+  const msg = {
+    Launch: 'Your flow respects Korean conventions. A replay can still catch edge cases before launch.',
+    Conditional: 'You will lose Korean users at specific steps. The verdict report names them in priority order.',
+    Pass: 'Do not launch yet. Fix the blocking steps first — translation is not the problem.'
+  }[band];
+  const el = document.getElementById('result');
+  el.style.display = 'block';
+  el.innerHTML = `<div class="score">${score} / 100 — ${band}</div><p>${msg}</p>` +
+    (risks.length ? `<p>Top risks: ${risks.slice(0, 3).map(r => r[1]).join(', ')}</p>` : '') +
+    `<p>Get the $49 replay to see exactly where Korean buyers drop off.</p>`;
+  el.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
