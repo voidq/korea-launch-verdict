@@ -18,6 +18,9 @@
   .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 40px; }
   .tier { background: #fff; border: 1px solid #e3e3e3; border-radius: 12px; padding: 20px; }
   .tier .price { font-size: 1.8rem; font-weight: 700; }
+  .cta { display: inline-block; margin-top: 14px; padding: 10px 16px; border-radius: 8px; background: #111; color: #fff; text-decoration: none; font-weight: 600; }
+  #result .cta { background: #fff; color: #111; }
+  .note { color: #666; font-size: .9rem; }
   footer { margin-top: 48px; color: #777; font-size: .9rem; }
 </style>
 </head>
@@ -31,10 +34,11 @@
   <div id="result"></div>
 
   <section class="tiers">
-    <div class="tier"><div class="price">$19</div><p><strong>Pay or Pass verdict</strong><br>Launch / Conditional / Pass, with five grounded reasons.</p></div>
-    <div class="tier"><div class="price">$49</div><p><strong>Basic replay</strong><br>We walk your signup, payment, address, login, and consent flow as a Korean buyer.</p></div>
-    <div class="tier"><div class="price">$99</div><p><strong>Detailed replay</strong><br>Screen-by-screen findings, fix priority, one re-check included.</p></div>
+    <div class="tier"><div class="price">$19</div><p><strong>Pay or Pass verdict</strong><br>Launch / Conditional / Pass, with five grounded reasons.</p><a class="cta intent" data-tier="$19 Pay or Pass verdict" target="_blank" rel="noopener">Request this verdict</a></div>
+    <div class="tier"><div class="price">$49</div><p><strong>Basic replay</strong><br>We walk your signup, payment, address, login, and consent flow as a Korean buyer.</p><a class="cta intent" data-tier="$49 Basic replay" target="_blank" rel="noopener">Request this replay</a></div>
+    <div class="tier"><div class="price">$99</div><p><strong>Detailed replay</strong><br>Screen-by-screen findings, fix priority, one re-check included.</p><a class="cta intent" data-tier="$99 Detailed replay" target="_blank" rel="noopener">Request this replay</a></div>
   </section>
+  <p class="note">Request buttons open a public GitHub issue with the selected tier prefilled. Nothing is charged and no payment is taken yet; submitting the issue simply registers demand so we can reply there.</p>
 
   <footer>DOBI Verify — buyer-side verdicts across Korean and English surfaces.
   Prices in US dollars. Sample verdict and verdict ledger available on request.</footer>
@@ -55,6 +59,31 @@ const QUESTIONS = [
   ["Have you tested signup with a two-character Korean name and declined marketing consent?", 8, "Real test"]
 ];
 const answers = new Array(QUESTIONS.length).fill(null);
+let latestResult = null;
+function issueUrl(tier) {
+  const params = new URLSearchParams(location.search);
+  const source = ['utm_source', 'utm_medium', 'utm_campaign']
+    .map(k => params.get(k) ? `${k}=${params.get(k)}` : '')
+    .filter(Boolean).join(', ') || 'direct / unknown';
+  const result = latestResult ? `${latestResult.score}/100 — ${latestResult.band}; top risks: ${latestResult.risks.join(', ') || 'none'}` : 'diagnostic not completed';
+  const title = `[Demand] ${tier}`;
+  const body = [
+    `I am interested in: ${tier}`,
+    '',
+    'Product / URL:',
+    'What should we check first?',
+    '',
+    '---',
+    `Self-diagnostic: ${result}`,
+    `Source: ${source}`,
+    'No payment has been made. Please reply here with next steps.'
+  ].join('\n');
+  return `https://github.com/voidq/korea-launch-verdict/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+}
+function refreshIntentLinks() {
+  document.querySelectorAll('.intent').forEach(a => { a.href = issueUrl(a.dataset.tier); });
+}
+refreshIntentLinks();
 const quiz = document.getElementById('quiz');
 QUESTIONS.forEach(([text], i) => {
   const div = document.createElement('div');
@@ -86,11 +115,14 @@ function render() {
     Conditional: 'You will lose Korean users at specific steps. The verdict report names them in priority order.',
     Pass: 'Do not launch yet. Fix the blocking steps first — translation is not the problem.'
   }[band];
+  latestResult = { score, band, risks: risks.slice(0, 3).map(r => r[1]) };
+  refreshIntentLinks();
   const el = document.getElementById('result');
   el.style.display = 'block';
   el.innerHTML = `<div class="score">${score} / 100 — ${band}</div><p>${msg}</p>` +
     (risks.length ? `<p>Top risks: ${risks.slice(0, 3).map(r => r[1]).join(', ')}</p>` : '') +
-    `<p>Get the $49 replay to see exactly where Korean buyers drop off.</p>`;
+    `<p>Get the $49 replay to see exactly where Korean buyers drop off.</p>` +
+    `<a class="cta" target="_blank" rel="noopener" href="${issueUrl('$49 Basic replay')}">Request the $49 replay</a>`;
   el.scrollIntoView({ behavior: 'smooth' });
 }
 </script>
