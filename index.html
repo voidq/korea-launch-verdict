@@ -44,6 +44,14 @@
   Prices in US dollars. Sample verdict and verdict ledger available on request.
   <br>Cookieless visit counts only; no personal data is collected.</footer>
 </main>
+<script>
+window.goatcounter = {
+  referrer: function() {
+    var params = new URLSearchParams(location.search);
+    return params.get('utm_campaign') || params.get('utm_source') || document.referrer;
+  }
+};
+</script>
 <script data-goatcounter="https://korea-launch-verdict.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
 <script>
