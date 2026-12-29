@@ -41,8 +41,11 @@
   <p class="note">Request buttons open a public GitHub issue with the selected tier prefilled. Nothing is charged and no payment is taken yet; submitting the issue simply registers demand so we can reply there.</p>
 
   <footer>DOBI Verify — buyer-side verdicts across Korean and English surfaces.
-  Prices in US dollars. Sample verdict and verdict ledger available on request.</footer>
+  Prices in US dollars. Sample verdict and verdict ledger available on request.
+  <br>Cookieless visit counts only; no personal data is collected.</footer>
 </main>
+<script data-goatcounter="https://korea-launch-verdict.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
 <script>
 const QUESTIONS = [
   ["Can a Korean user sign up with a single full-name field (이름) that accepts Hangul?", 10, "Name form"],
@@ -60,6 +63,12 @@ const QUESTIONS = [
 ];
 const answers = new Array(QUESTIONS.length).fill(null);
 let latestResult = null;
+let diagnosticCounted = false;
+function countEvent(path) {
+  if (window.goatcounter && window.goatcounter.count) {
+    window.goatcounter.count({ path, title: path, event: true });
+  }
+}
 function issueUrl(tier) {
   const params = new URLSearchParams(location.search);
   const source = ['utm_source', 'utm_medium', 'utm_campaign']
@@ -84,6 +93,12 @@ function refreshIntentLinks() {
   document.querySelectorAll('.intent').forEach(a => { a.href = issueUrl(a.dataset.tier); });
 }
 refreshIntentLinks();
+document.querySelectorAll('.intent').forEach(a => {
+  a.addEventListener('click', () => {
+    const amount = (a.dataset.tier.match(/\d+/) || ['unknown'])[0];
+    countEvent(`request-click-${amount}`);
+  });
+});
 const quiz = document.getElementById('quiz');
 QUESTIONS.forEach(([text], i) => {
   const div = document.createElement('div');
@@ -116,13 +131,19 @@ function render() {
     Pass: 'Do not launch yet. Fix the blocking steps first — translation is not the problem.'
   }[band];
   latestResult = { score, band, risks: risks.slice(0, 3).map(r => r[1]) };
+  if (!diagnosticCounted) {
+    diagnosticCounted = true;
+    countEvent('diagnostic-completed');
+  }
   refreshIntentLinks();
   const el = document.getElementById('result');
   el.style.display = 'block';
   el.innerHTML = `<div class="score">${score} / 100 — ${band}</div><p>${msg}</p>` +
     (risks.length ? `<p>Top risks: ${risks.slice(0, 3).map(r => r[1]).join(', ')}</p>` : '') +
     `<p>Get the $49 replay to see exactly where Korean buyers drop off.</p>` +
-    `<a class="cta" target="_blank" rel="noopener" href="${issueUrl('$49 Basic replay')}">Request the $49 replay</a>`;
+    `<a class="cta" id="result-request" target="_blank" rel="noopener" href="${issueUrl('$49 Basic replay')}">Request the $49 replay</a>`;
+  document.getElementById('result-request')
+    .addEventListener('click', () => countEvent('request-click-49'));
   el.scrollIntoView({ behavior: 'smooth' });
 }
 </script>
