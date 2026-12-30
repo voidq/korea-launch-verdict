@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Korea Launch Verdict — Translated is not launched</title>
+<meta name="description" content="A free 2-minute diagnostic for founders launching in Korea: 12 checks across names, addresses, phone numbers, payment, login and consent.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://voidq.github.io/korea-launch-verdict/">
+<meta property="og:title" content="Translated is not launched.">
+<meta property="og:description" content="A free 2-minute diagnostic for founders launching in Korea: 12 checks across names, addresses, phone numbers, payment, login and consent.">
+<meta property="og:image" content="https://voidq.github.io/korea-launch-verdict/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Translated is not launched. Free 2-minute Korea launch diagnostic.">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   body { font-family: system-ui, sans-serif; margin: 0; color: #111; background: #fafafa; }
   main { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
@@ -20,6 +30,26 @@
   .tier .price { font-size: 1.8rem; font-weight: 700; }
   .cta { display: inline-block; margin-top: 14px; padding: 10px 16px; border-radius: 8px; background: #111; color: #fff; text-decoration: none; font-weight: 600; }
   #result .cta { background: #fff; color: #111; }
+  #demo { background: #fff; border: 1px solid #e3e3e3; border-radius: 16px; padding: 24px; margin-bottom: 40px; }
+  #demo h2 { margin: 0 0 6px; font-size: 1.4rem; }
+  #demo h2 + p { margin: 0 0 16px; color: #444; }
+  .tabs { display: flex; background: #eee; border-radius: 10px; padding: 4px; margin-bottom: 18px; }
+  .tabs button { flex: 1; min-height: 44px; border: 0; border-radius: 7px; background: none; font: inherit; font-weight: 600; color: #555; cursor: pointer; }
+  .tabs button[aria-pressed=true] { background: #111; color: #fff; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .f { display: block; margin-bottom: 12px; }
+  .f span { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 5px; }
+  .f input, .f select { box-sizing: border-box; width: 100%; min-height: 46px; padding: 8px 12px; font: inherit; font-size: 1.05rem; color: #111; background: #fff; border: 2px solid #ccc; border-radius: 8px; }
+  .f small { display: block; min-height: 1.3em; margin-top: 4px; font-size: .88rem; font-weight: 600; }
+  .f.bad input, .f.bad select { border-color: #c5221f; background: #fff5f4; } .f.bad small { color: #b3150f; }
+  .f.ok input, .f.ok select { border-color: #137a4b; background: #f3fbf6; } .f.ok small { color: #0f6a40; }
+  #demo-go { width: 100%; min-height: 50px; border: 0; border-radius: 8px; background: #111; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  #demo-out { margin-top: 16px; }
+  #demo-out .verdict { font-size: 1.25rem; font-weight: 700; margin: 0 0 10px; }
+  #demo-out dl { margin: 0; } #demo-out dt { font-weight: 700; margin-top: 10px; } #demo-out dd { margin: 2px 0 0; color: #333; }
+  #demo-out code { background: #f0f0f0; border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+  #demo-out .next { margin-top: 14px; border: 2px solid #111; background: #fff; border-radius: 8px; min-height: 46px; padding: 0 16px; font: inherit; font-weight: 700; cursor: pointer; }
+  #demo .note { margin: 14px 0 0; }
   .note { color: #666; font-size: .9rem; }
   footer { margin-top: 48px; color: #777; font-size: .9rem; }
 </style>
@@ -27,33 +57,45 @@
 <body>
 <main>
   <h1>Translated is not launched.</h1>
-  <p class="sub">Korean users leave at the name field, the address form, and checkout — not at your headline.
-  Run the free 2-minute verdict, then get a human replay of your signup and payment flow.</p>
+  <p class="sub">A Korean page can read perfectly and still turn Korean customers away at the signup form. Try it below, then check your own product.</p>
+
+  <section id="demo">
+    <h2>Sign up as Kim Min (김민)</h2>
+    <p>A normal Korean name and phone number. Press the button.</p>
+    <div class="tabs"><button type="button" data-mode="us" aria-pressed="true">US-first</button><button type="button" data-mode="kr" aria-pressed="false">Korea-ready</button></div>
+    <form id="demo-form" novalidate autocomplete="off"></form>
+    <div id="demo-out" aria-live="polite"></div>
+    <p class="note">We chose the rules for this demo; your form may differ. The phone check is the open-source libphonenumber-js library running in your browser. Nothing you type here is sent. Payment is not simulated.</p>
+  </section>
+
+  <h2>Now check your product: 12 questions, 2 minutes</h2>
 
   <div id="quiz"></div>
   <div id="result"></div>
 
   <section class="tiers">
-    <div class="tier"><div class="price">$19</div><p><strong>Pay or Pass verdict</strong><br>Launch / Conditional / Pass, with five grounded reasons.</p><a class="cta intent" data-tier="$19 Pay or Pass verdict" target="_blank" rel="noopener">Request this verdict</a></div>
+    <div class="tier"><div class="price">$19</div><p><strong>Launch verdict</strong><br>Launch / Conditional / Not yet, with five grounded reasons.</p><a class="cta intent" data-tier="$19 Launch verdict" target="_blank" rel="noopener">Request this verdict</a></div>
     <div class="tier"><div class="price">$49</div><p><strong>Basic replay</strong><br>We walk your signup, payment, address, login, and consent flow as a Korean buyer.</p><a class="cta intent" data-tier="$49 Basic replay" target="_blank" rel="noopener">Request this replay</a></div>
     <div class="tier"><div class="price">$99</div><p><strong>Detailed replay</strong><br>Screen-by-screen findings, fix priority, one re-check included.</p><a class="cta intent" data-tier="$99 Detailed replay" target="_blank" rel="noopener">Request this replay</a></div>
   </section>
   <p class="note">Request buttons open a public GitHub issue with the selected tier prefilled. Nothing is charged and no payment is taken yet; submitting the issue simply registers demand so we can reply there.</p>
 
   <footer>DOBI Verify — buyer-side verdicts across Korean and English surfaces.
-  Prices in US dollars. Sample verdict and verdict ledger available on request.
-  <br>Cookieless visit counts only; no personal data is collected.</footer>
+  Prices in US dollars. See <a href="https://github.com/voidq/pay-or-pass-ledger">past verdicts and a sample replay</a> (agent-economy services, not Korea launches).
+  <br>We count visits, finished diagnostics and request clicks without cookies. We also count demo button presses. Your answers are not sent unless you submit a request, which is public on GitHub.</footer>
 </main>
 <script>
 window.goatcounter = {
   referrer: function() {
     var params = new URLSearchParams(location.search);
-    return params.get('utm_campaign') || params.get('utm_source') || document.referrer;
+    const tag = ['utm_source', 'utm_campaign'].map(k => params.get(k)).filter(Boolean).join(' / ');
+    return tag || document.referrer;
   }
 };
 </script>
 <script data-goatcounter="https://korea-launch-verdict.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
+<script src="libphonenumber-min.js"></script>
 <script>
 const QUESTIONS = [
   ["Can a Korean user sign up with a single full-name field (이름) that accepts Hangul?", 10, "Name form"],
@@ -107,6 +149,94 @@ document.querySelectorAll('.intent').forEach(a => {
     countEvent(`request-click-${amount}`);
   });
 });
+// Signup demo: the same person against two sets of form rules.
+const STATES = ['California', 'New York', 'Texas', 'Washington'];
+const person = { first: '민', last: '김', phone: '010-1234-5678', state: '', zip: '06236' };
+let demoMode = 'us';
+const demoCounted = {};
+const phoneOk = (value, country) => libphonenumber.isValidPhoneNumber(value, country);
+const letters = value => [...value.trim()].length;
+const DEMO = {
+  us: [
+    { key: 'first', label: 'First name', half: true, test: v => letters(v) >= 2, error: 'Enter at least 2 characters.' },
+    { key: 'last', label: 'Last name', half: true, test: v => letters(v) >= 2, error: 'Enter at least 2 characters.' },
+    { key: 'phone', label: 'Mobile number', test: v => phoneOk(v, 'US'), error: 'Enter a valid phone number.' },
+    { key: 'state', label: 'State', options: STATES, test: v => v !== '', error: 'Select a state.' }
+  ],
+  kr: [
+    { key: 'name', label: '이름 (Full name)', test: v => letters(v) >= 2, error: '이름을 두 글자 이상 입력해 주세요.' },
+    { key: 'phone', label: '휴대폰 번호 (Mobile number)', test: v => phoneOk(v, 'KR'), error: '휴대폰 번호를 확인해 주세요. 예: 010-1234-5678' },
+    { key: 'zip', label: '우편번호 (Postal code)', test: v => /^\d{5}$/.test(v.trim()), error: '우편번호 5자리를 입력해 주세요.' }
+  ]
+};
+const FIXES = [
+  { keys: ['first', 'last'], step: 'Name', why: 'Most Korean surnames are one character, so a two-character minimum rejects them.', fix: 'Use one full-name field, or drop the minimum to 1.' },
+  { keys: ['phone'], step: 'Phone', why: 'The number is valid, but the form reads it as a US number.', fix: 'Let people pick Korea, or check with <code>isValidPhoneNumber(value, \'KR\')</code>.' },
+  { keys: ['state'], step: 'Address', why: 'A Korean address has no state to choose, so this step cannot be finished.', fix: 'Show State only for countries that use it.' }
+];
+const demoForm = document.getElementById('demo-form');
+const demoOut = document.getElementById('demo-out');
+function drawDemo() {
+  demoForm.replaceChildren();
+  demoOut.replaceChildren();
+  const row = document.createElement('div');
+  row.className = 'row';
+  DEMO[demoMode].forEach(field => {
+    const label = document.createElement('label');
+    label.className = 'f';
+    label.dataset.key = field.key;
+    const title = document.createElement('span');
+    title.textContent = field.label;
+    const input = document.createElement(field.options ? 'select' : 'input');
+    if (field.options) ['', ...field.options].forEach(o => input.add(new Option(o || 'Select a state', o)));
+    input.value = field.key === 'name' ? person.last + person.first : person[field.key];
+    input.addEventListener('input', () => {
+      if (field.key !== 'name') person[field.key] = input.value;
+      label.className = 'f';
+      label.querySelector('small').textContent = '';
+      input.removeAttribute('aria-invalid');
+    });
+    label.append(title, input, document.createElement('small'));
+    (field.half ? row : demoForm).append(label);
+    if (field.half && !row.parentNode) demoForm.append(row);
+  });
+  const go = document.createElement('button');
+  go.id = 'demo-go';
+  go.textContent = demoMode === 'us' ? 'Sign up' : '가입하기 (Sign up)';
+  demoForm.append(go);
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === demoMode));
+}
+function setDemo(mode) { demoMode = mode; drawDemo(); }
+document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => setDemo(b.dataset.mode); });
+demoForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const failed = [];
+  DEMO[demoMode].forEach(field => {
+    const label = demoForm.querySelector(`[data-key=${field.key}]`);
+    const input = label.querySelector('input, select');
+    const ok = field.test(input.value);
+    if (!ok) failed.push(field.key);
+    label.className = 'f ' + (ok ? 'ok' : 'bad');
+    input.setAttribute('aria-invalid', String(!ok));
+    const saved = ok && field.key === 'phone' ? libphonenumber.parsePhoneNumber(input.value, demoMode.toUpperCase()).number : '';
+    label.querySelector('small').textContent = ok ? (saved ? `✓ Saved as ${saved}` : '✓') : field.error;
+  });
+  const count = `demo-${demoMode}-${failed.length ? 'blocked' : 'passed'}`;
+  if (!demoCounted[count]) { demoCounted[count] = true; countEvent(count); }
+  const fixes = FIXES.filter(f => f.keys.some(k => failed.includes(k)));
+  if (!failed.length) {
+    demoOut.innerHTML = '<p class="verdict">Signed up. 가입이 완료됐어요.</p>' + (demoMode === 'kr' ? '<p>Same person. Only the form changed.</p>' : '');
+  } else if (demoMode === 'kr') {
+    demoOut.innerHTML = '<p class="verdict">Not yet. The message tells the customer what to fix, in Korean.</p>';
+  } else {
+    demoOut.innerHTML = `<p class="verdict">Blocked at ${fixes.length} ${fixes.length === 1 ? 'step' : 'steps'}.</p><dl>` +
+      fixes.map(f => `<dt>${f.step}</dt><dd>${f.why}<br><strong>Fix:</strong> ${f.fix}</dd>`).join('') +
+      '</dl><button type="button" class="next">Try the Korea-ready form</button>';
+    demoOut.querySelector('.next').onclick = () => { setDemo('kr'); document.getElementById('demo').scrollIntoView(); };
+  }
+});
+drawDemo();
+
 const quiz = document.getElementById('quiz');
 QUESTIONS.forEach(([text], i) => {
   const div = document.createElement('div');
@@ -132,11 +262,11 @@ function render() {
     if (answers[i]) score += pts; else risks.push([pts, area]);
   });
   risks.sort((a, b) => b[0] - a[0]);
-  const band = score >= 80 ? 'Launch' : score >= 50 ? 'Conditional' : 'Pass';
+  const band = score >= 80 ? 'Launch' : score >= 50 ? 'Conditional' : 'Not yet';
   const msg = {
     Launch: 'Your flow respects Korean conventions. A replay can still catch edge cases before launch.',
-    Conditional: 'You will lose Korean users at specific steps. The verdict report names them in priority order.',
-    Pass: 'Do not launch yet. Fix the blocking steps first — translation is not the problem.'
+    Conditional: 'Some steps are likely to stop Korean users. Start with the risks listed below.',
+    'Not yet': 'Do not launch yet. Fix the blocking steps first — translation is not the problem.'
   }[band];
   latestResult = { score, band, risks: risks.slice(0, 3).map(r => r[1]) };
   if (!diagnosticCounted) {
@@ -148,7 +278,7 @@ function render() {
   el.style.display = 'block';
   el.innerHTML = `<div class="score">${score} / 100 — ${band}</div><p>${msg}</p>` +
     (risks.length ? `<p>Top risks: ${risks.slice(0, 3).map(r => r[1]).join(', ')}</p>` : '') +
-    `<p>Get the $49 replay to see exactly where Korean buyers drop off.</p>` +
+    `<p>The $49 replay walks your real signup as a Korean buyer and reports each blocked step with a fix, like the demo above.</p>` +
     `<a class="cta" id="result-request" target="_blank" rel="noopener" href="${issueUrl('$49 Basic replay')}">Request the $49 replay</a>`;
   document.getElementById('result-request')
     .addEventListener('click', () => countEvent('request-click-49'));
